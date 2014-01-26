@@ -7,7 +7,7 @@
 Summary: SELinux binary policy manipulation library 
 Name: libsemanage
 Version: 2.1.10
-Release: 14%{?dist}
+Release: 16%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 Source: libsemanage-%{version}.tgz
@@ -179,6 +179,12 @@ rm -rf ${RPM_BUILD_ROOT}
 %endif # if with_python3
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.1.10-16
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.1.10-15
+- Mass rebuild 2013-12-27
+
 * Wed Oct 16 2013 Dan Walsh <dwalsh@redhat.com> - 2.1.10-14
 - Cleanup handling of missing mls_range to fix problems with useradd -Z
 - Fix auditing of login record changes, roles were not working correctly.
