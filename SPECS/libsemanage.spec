@@ -7,11 +7,13 @@
 Summary: SELinux binary policy manipulation library 
 Name: libsemanage
 Version: 2.1.10
-Release: 16%{?dist}
+Release: 18%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 Source: libsemanage-%{version}.tgz
 Patch: libsemanage-rhat.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1098446
+Patch1: 0001-Skip-policy-module-re-link-when-only-setting-boolean.patch
 URL: http://oss.tresys.com/git/selinux.git
 Source1: semanage.conf
 
@@ -84,6 +86,7 @@ SELinux management applications.
 %prep
 %setup -q
 %patch -p2 -b .rhat
+%patch1 -p1 -b .921017
 
 %build
 # To support building the Python wrapper against multiple Python runtimes
@@ -147,6 +150,7 @@ rm -rf ${RPM_BUILD_ROOT}
 %dir %{_sysconfdir}/selinux
 %config(noreplace) %{_sysconfdir}/selinux/semanage.conf
 /%{_libdir}/libsemanage.so.1
+%{_mandir}/man5/*
 
 %post -p /sbin/ldconfig
 
@@ -179,6 +183,14 @@ rm -rf ${RPM_BUILD_ROOT}
 %endif # if with_python3
 
 %changelog
+* Wed Jul 22 2015 Petr Lautrbach <plautrba@redhat.com> 2.1.10-18
+- Add semanage.conf(5) man page
+Resolves: rhbz#915651
+
+* Tue Jul 07 2015 Petr Lautrbach <plautrba@redhat.com> 2.1.10-17
+- Skip policy module re-link when only setting booleans.
+Resolves: rhbz#1098446
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.1.10-16
 - Mass rebuild 2014-01-24
 
