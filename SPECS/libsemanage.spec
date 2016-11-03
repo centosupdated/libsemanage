@@ -1,33 +1,32 @@
 %global with_python3 0
 %{!?python_sitearch: %global python_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print (get_python_lib(1))")}
 
-%define libsepolver 2.1.9-1
-%define libselinuxver 2.1.13-1
+%define libsepolver 2.5-3
+%define libselinuxver 2.5-6
 
 Summary: SELinux binary policy manipulation library 
 Name: libsemanage
-Version: 2.1.10
-Release: 18%{?dist}
+Version: 2.5
+Release: 4%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
-Source: libsemanage-%{version}.tgz
-Patch: libsemanage-rhat.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1098446
-Patch1: 0001-Skip-policy-module-re-link-when-only-setting-boolean.patch
-URL: http://oss.tresys.com/git/selinux.git
+Source: https://raw.githubusercontent.com/wiki/SELinuxProject/selinux/files/releases/20160223/libsemanage-2.5.tar.gz
+# HEAD c3d897c9cec9558c82e8d004ee467eec9b300843
+Patch1: libsemanage-rhel.patch
+URL: https://github.com/SELinuxProject/selinux/wiki
 Source1: semanage.conf
 
-BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: libselinux-devel >= %{libselinuxver} swig ustr-devel
 BuildRequires: libsepol-devel >= %{libsepolver} 
 BuildRequires: audit-libs-devel
-BuildRequires: python-devel bison flex bzip2-devel
+BuildRequires: python python-devel bison flex bzip2-devel
 
 %if 0%{?with_python3}
-BuildRequires: python3-devel
+BuildRequires: python3 python3-devel
 %endif # if with_python3
 
 Requires: bzip2-libs audit-libs
+Conflicts: selinux-policy-base < 3.13.1-66
 
 %description
 Security-enhanced Linux is a feature of the Linux® kernel and a number
@@ -77,6 +76,7 @@ SELinux management applications.
 Summary: semanage python 3 bindings for libsemanage
 Group: Development/Libraries
 Requires: libsemanage = %{version}-%{release} 
+Requires: libselinux-python3
 
 %description python3
 The libsemanage-python3 package contains the python 3 bindings for developing
@@ -84,11 +84,13 @@ SELinux management applications.
 %endif # if with_python3
 
 %prep
-%setup -q
-%patch -p2 -b .rhat
-%patch1 -p1 -b .921017
+%setup -q -n libsemanage-2.5
+%patch1 -p1 -b .rhel
+
 
 %build
+export LDFLAGS="%{?__global_ldflags}"
+
 # To support building the Python wrapper against multiple Python runtimes
 # Define a function, for how to perform a "build" of the python wrapper against
 # a specific runtime:
@@ -125,8 +127,9 @@ InstallPythonWrapper() {
 }
 
 rm -rf ${RPM_BUILD_ROOT}
-mkdir -p ${RPM_BUILD_ROOT}/%{_libdir} 
+mkdir -p ${RPM_BUILD_ROOT}%{_libdir}
 mkdir -p ${RPM_BUILD_ROOT}%{_includedir} 
+mkdir -p ${RPM_BUILD_ROOT}%{_sysconfdir}/selinux/tmp
 make DESTDIR="${RPM_BUILD_ROOT}" LIBDIR="${RPM_BUILD_ROOT}%{_libdir}" SHLIBDIR="${RPM_BUILD_ROOT}/%{_libdir}" install
 
 InstallPythonWrapper \
@@ -147,10 +150,14 @@ rm -rf ${RPM_BUILD_ROOT}
 
 %files
 %defattr(-,root,root)
+%{!?_licensedir:%global license %%doc}
+%license COPYING
 %dir %{_sysconfdir}/selinux
+%dir %{_sysconfdir}/selinux/tmp
 %config(noreplace) %{_sysconfdir}/selinux/semanage.conf
-/%{_libdir}/libsemanage.so.1
+%{_libdir}/libsemanage.so.1
 %{_mandir}/man5/*
+%dir %{_libexecdir}/selinux
 
 %post -p /sbin/ldconfig
 
@@ -173,6 +180,7 @@ rm -rf ${RPM_BUILD_ROOT}
 %defattr(-,root,root)
 %{python_sitearch}/_semanage.so
 %{python_sitearch}/semanage.py*
+%{_libexecdir}/selinux/semanage_migrate_store
 
 %if 0%{?with_python3}
 %files python3
@@ -183,6 +191,25 @@ rm -rf ${RPM_BUILD_ROOT}
 %endif # if with_python3
 
 %changelog
+* Fri Aug 26 2016 Petr Lautrbach <plautrba@redhat.com> 2.5-4
+- genhomedircon: add support for %group syntax
+- genhomedircon: generate contexts for logins mapped to the default user
+- Validate and compile file contexts before installing
+- Swap tcp and udp protocol numbers
+
+* Mon Jun 27 2016 Petr Lautrbach <plautrba@redhat.com> - 2.5-3
+- Sort object files for deterministic linking order
+- Support overriding Makefile RANLIB
+- Respect CC and PKG_CONFIG environment variable
+- Fix multiple spelling errors
+- genhomedircon: %{USERID} and %{USERNAME} support and code cleanups
+
+* Thu Mar 17 2016 Petr Lautrbach <plautrba@redhat.com> - 2.5-2.1
+- Set the default store to /etc/selinux
+
+* Tue Feb 23 2016 Petr Lautrbach <plautrba@redhat.com> 2.5-1
+- Update to upstream release 2016-02-23
+
 * Wed Jul 22 2015 Petr Lautrbach <plautrba@redhat.com> 2.1.10-18
 - Add semanage.conf(5) man page
 Resolves: rhbz#915651
