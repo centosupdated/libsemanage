@@ -1,17 +1,17 @@
 %global with_python3 0
 %{!?python_sitearch: %global python_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print (get_python_lib(1))")}
 
-%define libsepolver 2.5-3
-%define libselinuxver 2.5-6
+%define libsepolver 2.5-8
+%define libselinuxver 2.5-12
 
 Summary: SELinux binary policy manipulation library 
 Name: libsemanage
 Version: 2.5
-Release: 8%{?dist}
+Release: 11%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 Source: https://raw.githubusercontent.com/wiki/SELinuxProject/selinux/files/releases/20160223/libsemanage-2.5.tar.gz
-# HEAD acbfeb5f48dec866485b0fe72be6860ec8526809
+# HEAD 5a336c116e3808e21a2334671fffed73348111c9
 Patch1: libsemanage-rhel.patch
 URL: https://github.com/SELinuxProject/selinux/wiki
 Source1: semanage.conf
@@ -26,6 +26,8 @@ BuildRequires: python3 python3-devel
 %endif # if with_python3
 
 Requires: bzip2-libs audit-libs
+Requires: libselinux >= %{libselinuxver}
+Requires: libsepol >= %{libsepolver}
 Conflicts: selinux-policy-base < 3.13.1-66
 
 %description
@@ -191,6 +193,18 @@ rm -rf ${RPM_BUILD_ROOT}
 %endif # if with_python3
 
 %changelog
+* Tue Feb 27 2018 Vit Mojzis <vmojzis@redhat.com> - 2.5-11
+- Add dependencies on libselinux and libsemanage (#1548020)
+
+* Wed Nov 29 2017 Petr Lautrbach <plautrba@redhat.com> - 2.5-10
+- Use umask(0077) for fopen() write operations (#1512639, #1512014)
+
+* Wed Oct 18 2017 Vit Mojzis <vmojzis@redhat.com> - 2.5-9
+- Update semanage to allow runtime labeling of Infiniband Pkeys (#1466274)
+- Update semanage to allow runtime labeling of ibendports (#1466274)
+- Keep copy of file_contexts.homedirs in policy store (#1409813)
+- Add support for listing fcontext.homedirs file (#1409813)
+
 * Wed May 03 2017 Petr Lautrbach <plautrba@redhat.com> - 2.5-8
 - Save linked policy, skip re-link when possible
 - Replace access(,F_OK) checks to make setuid programs work (#1186431)
