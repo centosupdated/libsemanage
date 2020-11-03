@@ -4,12 +4,13 @@
 Summary: SELinux binary policy manipulation library 
 Name: libsemanage
 Version: 2.9
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: LGPLv2+
 Source0: https://github.com/SELinuxProject/selinux/releases/download/20190315/libsemanage-2.9.tar.gz
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
 Patch0001: 0001-libsemanage-Fix-RESOURCE_LEAK-and-USE_AFTER_FREE-cov.patch
 Patch0002: 0002-libsemanage-Add-support-for-DCCP-and-SCTP-protocols.patch
+Patch0003: 0003-libsemanage-fsync-final-files-before-rename.patch
 URL: https://github.com/SELinuxProject/selinux/wiki
 Source1: semanage.conf
 
@@ -155,6 +156,9 @@ rm %{buildroot}%{_libexecdir}/selinux/semanage_migrate_store~
 %{_libexecdir}/selinux/semanage_migrate_store
 
 %changelog
+* Mon Jun 29 2020 Vit Mojzis <vmojzis@redhat.com> - 2.9-3
+- Fsync final files before rename (#1838762)
+
 * Wed Nov 06 2019 Vit Mojzis <vmojzis@redhat.com> - 2.9-2
 - Add support for DCCP and SCTP protocols (#1563742)
 
