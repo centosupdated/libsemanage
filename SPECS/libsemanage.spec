@@ -4,7 +4,7 @@
 Summary: SELinux binary policy manipulation library 
 Name: libsemanage
 Version: 2.9
-Release: 6%{?dist}
+Release: 8%{?dist}
 License: LGPLv2+
 Source0: https://github.com/SELinuxProject/selinux/releases/download/20190315/libsemanage-2.9.tar.gz
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
@@ -12,6 +12,14 @@ Patch0001: 0001-libsemanage-Fix-RESOURCE_LEAK-and-USE_AFTER_FREE-cov.patch
 Patch0002: 0002-libsemanage-Add-support-for-DCCP-and-SCTP-protocols.patch
 Patch0003: 0003-libsemanage-fsync-final-files-before-rename.patch
 Patch0004: 0004-libsemanage-sync-filesystem-with-sandbox.patch
+Patch0005: 0005-Trivial-style-fixes.patch
+Patch0006: 0006-libsemanage-Free-contents-of-modkey-in-semanage_dire.patch
+Patch0007: 0007-libsemanage-Fix-USE_AFTER_FREE-CWE-672-in-semanage_d.patch
+Patch0008: 0008-libsemanage-add-missing-include-to-boolean_record.c.patch
+Patch0009: 0009-semodule-libsemanage-move-module-hashing-into-libsem.patch
+Patch0010: 0010-libsemanage-move-compressed-file-handling-into-a-sep.patch
+Patch0011: 0011-libsemanage-clean-up-semanage_direct_commit-a-bit.patch
+Patch0012: 0012-libsemanage-optionally-rebuild-policy-when-modules-a.patch
 URL: https://github.com/SELinuxProject/selinux/wiki
 Source1: semanage.conf
 
@@ -157,6 +165,20 @@ rm %{buildroot}%{_libexecdir}/selinux/semanage_migrate_store~
 %{_libexecdir}/selinux/semanage_migrate_store
 
 %changelog
+* Tue Feb 22 2022 Vit Mojzis <vmojzis@redhat.com> - 2.9-8
+- Bump release to get around OSCI issues
+
+* Thu Feb 17 2022 Vit Mojzis <vmojzis@redhat.com> - 2.9-7
+- Trivial style fixes
+- Free contents of modkey in semanage_direct_remove
+- Fix USE_AFTER_FREE (CWE-672) in semanage_direct_write_langext()
+- add missing include to boolean_record.c
+- move module hashing into libsemanage
+- move compressed file handling into a separate object
+- clean up semanage_direct_commit() a bit
+- optionally rebuild policy when modules are changed externally
+- add command-line option to detect module changes (#2049186)
+
 * Mon Feb  1 2021 Petr Lautrbach <plautrba@redhat.com> - 2.9-6
 - sync filesystem with sandbox (#1913224)
 
