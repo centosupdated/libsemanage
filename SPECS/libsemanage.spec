@@ -4,13 +4,18 @@
 Summary: SELinux binary policy manipulation library
 Name: libsemanage
 Version: 3.3
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: LGPLv2+
 Source0: https://github.com/SELinuxProject/selinux/releases/download/3.3/libsemanage-3.3.tar.gz
 # fedora-selinux/selinux: git format-patch -N 3.3 -- libsemanage
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
 # Patch list start
 Patch0001: 0001-libsemanage-Fix-RESOURCE_LEAK-and-USE_AFTER_FREE-cov.patch
+Patch0002: 0002-libsemanage-add-missing-include-to-boolean_record.c.patch
+Patch0003: 0003-semodule-libsemanage-move-module-hashing-into-libsem.patch
+Patch0004: 0004-libsemanage-move-compressed-file-handling-into-a-sep.patch
+Patch0005: 0005-libsemanage-clean-up-semanage_direct_commit-a-bit.patch
+Patch0006: 0006-libsemanage-optionally-rebuild-policy-when-modules-a.patch
 # Patch list end
 URL: https://github.com/SELinuxProject/selinux/wiki
 Source1: semanage.conf
@@ -154,6 +159,9 @@ cp %{SOURCE1} ${RPM_BUILD_ROOT}%{_sysconfdir}/selinux/semanage.conf
 %{_libexecdir}/selinux/semanage_migrate_store
 
 %changelog
+* Tue Feb 15 2022 Petr Lautrbach <plautrba@redhat.com> - 3.3-2
+- optionally rebuild policy when modules are changed externally
+
 * Fri Oct 22 2021 Petr Lautrbach <plautrba@redhat.com> - 3.3-1
 - SELinux userspace 3.3 release
 
