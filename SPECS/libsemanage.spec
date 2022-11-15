@@ -1,21 +1,16 @@
-%define libsepolver 3.3-1
-%define libselinuxver 3.3-1
+%define libsepolver 3.4-1
+%define libselinuxver 3.4-1
 
 Summary: SELinux binary policy manipulation library
 Name: libsemanage
-Version: 3.3
+Version: 3.4
 Release: 2%{?dist}
 License: LGPLv2+
-Source0: https://github.com/SELinuxProject/selinux/releases/download/3.3/libsemanage-3.3.tar.gz
-# fedora-selinux/selinux: git format-patch -N 3.3 -- libsemanage
+Source0: https://github.com/SELinuxProject/selinux/releases/download/3.4/libsemanage-3.4.tar.gz
+# fedora-selinux/selinux: git checkout c9s; git format-patch -N 3.4 -- libsemanage
 # i=1; for j in 00*patch; do printf "Patch%04d: %s\n" $i $j; i=$((i+1));done
 # Patch list start
-Patch0001: 0001-libsemanage-Fix-RESOURCE_LEAK-and-USE_AFTER_FREE-cov.patch
-Patch0002: 0002-libsemanage-add-missing-include-to-boolean_record.c.patch
-Patch0003: 0003-semodule-libsemanage-move-module-hashing-into-libsem.patch
-Patch0004: 0004-libsemanage-move-compressed-file-handling-into-a-sep.patch
-Patch0005: 0005-libsemanage-clean-up-semanage_direct_commit-a-bit.patch
-Patch0006: 0006-libsemanage-optionally-rebuild-policy-when-modules-a.patch
+Patch0001: 0001-libsemanage-always-write-kernel-policy-when-check_ex.patch
 # Patch list end
 URL: https://github.com/SELinuxProject/selinux/wiki
 Source1: semanage.conf
@@ -159,6 +154,16 @@ cp %{SOURCE1} ${RPM_BUILD_ROOT}%{_sysconfdir}/selinux/semanage.conf
 %{_libexecdir}/selinux/semanage_migrate_store
 
 %changelog
+* Mon Jul 18 2022 Petr Lautrbach <plautrba@redhat.com> - 3.4-2
+- Always write kernel policy when check_ext_changes is specified (#2104935)
+
+* Thu May 19 2022 Petr Lautrbach <plautrba@redhat.com> - 3.4-1
+- SELinux userspace 3.4 release
+
+* Wed Apr 27 2022 Petr Lautrbach <plautrba@redhat.com> - 3.3-3
+- allow spaces in user/group names (#2049665)
+- Fall back to semanage_copy_dir when rename() fails (#2068085)
+
 * Tue Feb 15 2022 Petr Lautrbach <plautrba@redhat.com> - 3.3-2
 - optionally rebuild policy when modules are changed externally
 
